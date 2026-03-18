@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Explora todas las categorías de productos disponibles">
+    <title>Categorías - Dulce Belleza</title>
+    <link rel="stylesheet" href="/frontend/css/styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-main">
+            <div class="container">
+                <a href="/" class="logo"><img src="/frontend/images/logo.png" alt="Dulce Belleza"></a>
+                <div class="header-actions">
+                    <a href="/contacto">📞 Contacto</a>
+                </div>
+            </div>
+        </div>
+        <nav class="nav">
+            <div class="container">
+                <ul>
+                    <li><a href="/">Inicio</a></li>
+                    <li><a href="/tienda">Tienda</a></li>
+                    <li><a href="/categorias">Categorías</a></li>
+                    <li><a href="/contacto">Contacto</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <div class="breadcrumb">
+        <div class="container">
+            <ul>
+                <li><a href="/">Inicio</a></li>
+                <li>Categorías</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="page-content">
+        <div class="container">
+            <h1 class="page-title">Nuestras Categorías</h1>
+            <div class="categories-grid" id="categoriasGrid">
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2024 Dulce Belleza. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/frontend/js/config.js"></script>
+    <script src="/frontend/js/whatsapp-widget.js"></script>
+    <script>
+        async function cargarCategorias() {
+            try {
+                const res = await fetch('/api/categorias');
+                if (!res.ok) throw new Error('Error en la solicitud');
+                const categorias = await res.json();
+                
+                if (!Array.isArray(categorias)) {
+                    throw new Error('Datos inválidos');
+                }
+                
+                document.getElementById('categoriasGrid').innerHTML = categorias.map(c => `
+                    <a href="/categoria/${c.id}" class="category-card">
+                        <div class="category-icon">${c.icono || '📦'}</div>
+                        <div class="category-name">${c.nombre}</div>
+                    </a>
+                `).join('');
+            } catch (e) {
+                document.getElementById('categoriasGrid').innerHTML = '<p>Error al cargar categorías</p>';
+            }
+        }
+        
+        cargarCategorias();
+    </script>
+    
+    <div class="chat-widget">
+        <a id="whatsappBtn" href="#" class="chat-toggle" target="_blank" title="Chatea con nosotros por WhatsApp">💬</a>
+    </div>
+    
+    <script src="/frontend/js/config.js"></script>
+    <script src="/frontend/js/whatsapp-widget.js"></script>
+    <script src="/frontend/js/facebook-pixel.js"></script>
+</body>
+</html>

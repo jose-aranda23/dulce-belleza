@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Explora nuestra tienda con los mejores productos. Encuentra lo que buscas al mejor precio.">
+    <title>Tienda - Dulce Belleza</title>
+    <link rel="stylesheet" href="/frontend/css/styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-top">
+            <div class="container">
+                <span>Envío gratis en pedidos superiores a $300.000</span>
+                <span>Lunes a Viernes: 9:00 - 18:00</span>
+            </div>
+        </div>
+        <div class="header-main">
+            <div class="container">
+                <a href="/" class="logo"><img src="/frontend/images/logo.png" alt="Dulce Belleza"></a>
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Buscar productos...">
+                    <button onclick="buscarProducto()">Buscar</button>
+                </div>
+                <div class="header-actions">
+                    <a href="/contacto">📞 Contacto</a>
+                </div>
+            </div>
+        </div>
+        <nav class="nav">
+            <div class="container">
+                <ul>
+                    <li><a href="/">Inicio</a></li>
+                    <li><a href="/tienda">Tienda</a></li>
+                    <li><a href="/categorias">Categorías</a></li>
+                    <li><a href="/blog">Blog</a></li>
+                    <li><a href="/sobre-nosotros">Sobre Nosotros</a></li>
+                    <li><a href="/contacto">Contacto</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <div class="breadcrumb">
+        <div class="container">
+            <ul>
+                <li><a href="/">Inicio</a></li>
+                <li>Tienda</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="page-content">
+        <div class="container">
+            <h1 class="page-title">Nuestra Tienda</h1>
+            
+            <div class="filters" id="filters">
+                <button class="filter-btn active" data-categoria="todos">Todos</button>
+            </div>
+            
+            <div class="products-grid" id="productosGrid">
+            </div>
+            
+            <div class="pagination" id="pagination">
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2024 Dulce Belleza. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/frontend/js/config.js"></script>
+    <script src="/frontend/js/whatsapp-widget.js"></script>
+    <script>
+        let productos = [];
+        let categorias = [];
+        let paginaActual = 1;
+        const productosPorPagina = 12;
+        
+        async function cargarCategorias() {
+            try {
+                const res = await fetch('/api/categorias');
+                categorias = await res.json();
+                const filters = document.getElementById('filters');
+                filters.innerHTML = `<button class="filter-btn active" data-categoria="todos">Todos</button>`;
+                filters.innerHTML += categorias.map(c => 
+                    `<button class="filter-btn" data-categoria="${c.id}">${c.nombre}</button>`
+                ).join('');
+                
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        filtrarProductos(btn.dataset.categoria);
+                    });
+                });
+            } catch (e) {}
+        }
+        
+        async function cargarProductos() {
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const q = urlParams.get('q');
+                let url = '/api/productos';
+                if (q) url = `/api/productos/buscar?q=${encodeURIComponent(q)}`;
+                
+                const res = await fetch(url);
+                productos = await res.json();
+                mostrarProductos();
+            } catch (e) {
+                document.getElementById('productosGrid').innerHTML = '<p>Error al cargar productos</p>';
+            }
+        }
+        
+        function filtrarProductos(categoriaId) {
+            if (categoriaId === 'todos') {
+                mostrarProductos();
+            } else {
+                const filtrados = productos.filter(p => p.categoria_id == categoriaId);
+                mostrarProductos(filtrados);
+            }
+        }
+        
+        function mostrarProductos(lista = productos) {
+            const container = document.getElementById('productosGrid');
+            const start = (paginaActual - 1) * productosPorPagina;
+            const end = start + productosPorPagina;
+            const paginados = lista.slice(start, end);
+            
+            if (paginados.length === 0) {
+                container.innerHTML = '<p>No se encontraron productos</p>';
+                return;
+            }
+            
+            container.innerHTML = paginados.map(p => crearCardProducto(p)).join('');
+            
+            const totalPaginas = Math.ceil(lista.length / productosPorPagina);
+            let paginationHtml = '';
+            for (let i = 1; i <= totalPaginas; i++) {
+                paginationHtml += `<button class="${i === paginaActual ? 'active' : ''}" onclick="cambiarPagina(${i})">${i}</button>`;
+            }
+            document.getElementById('pagination').innerHTML = paginationHtml;
+        }
+        
+        function cambiarPagina(pagina) {
+            paginaActual = pagina;
+            const categoriaActiva = document.querySelector('.filter-btn.active').dataset.categoria;
+            filtrarProductos(categoriaActiva);
+        }
+        
+        function crearCardProducto(p) {
+            const nombreEncoded = encodeURIComponent(p.nombre);
+            const urlWhatsapp = `https://wa.me/${config.whatsapp}?text=Hola%20quiero%20comprar%20el%20producto:%20${nombreEncoded}`;
+            return `
+                <div class="product-card">
+                    <div class="product-image">
+                        <img src="/uploads/${p.imagen || 'default.jpg'}" alt="${p.nombre}">
+                        <div class="product-badges">
+                            ${p.nuevo ? '<span class="badge badge-new">Nuevo</span>' : ''}
+                            ${p.destacado ? '<span class="badge badge-featured">Destacado</span>' : ''}
+                        </div>
+                    </div>
+                    <div class="product-info">
+                        <div class="product-category">${p.categoria_nombre || 'Sin categoría'}</div>
+                        <h3 class="product-name">${p.nombre}</h3>
+                        <div class="product-price">${formatearPrecio(p.precio)}</div>
+                        <div class="product-actions">
+                            <a href="${urlWhatsapp}" target="_blank" class="btn-whatsapp">WhatsApp</a>
+                            <a href="/producto/${p.id}" class="btn-detail">Ver</a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function buscarProducto() {
+            const q = document.getElementById('searchInput').value;
+            if (q) window.location.href = `/tienda?q=${encodeURIComponent(q)}`;
+        }
+        
+        document.getElementById('searchInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') buscarProducto();
+        });
+        
+        cargarConfiguracion().then(() => {
+            cargarCategorias();
+            cargarProductos();
+        });
+    </script>
+    
+    <div class="chat-widget">
+        <a id="whatsappBtn" href="#" class="chat-toggle" target="_blank" title="Chatea con nosotros por WhatsApp">💬</a>
+    </div>
+    
+    <script src="/frontend/js/config.js"></script>
+    <script src="/frontend/js/whatsapp-widget.js"></script>
+    <script src="/frontend/js/facebook-pixel.js"></script>
+</body>
+</html>

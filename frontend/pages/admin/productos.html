@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productos - Admin Dulce Belleza</title>
+    <link rel="stylesheet" href="/frontend/pages/admin/admin.css">
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="/admin/dashboard"><img src="/frontend/images/logo.png" alt="Dulce Belleza" style="height:50px;"></a>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/admin/dashboard"><span>📊</span> Dashboard</a>
+                <a href="/admin/productos" class="active"><span>📦</span> Productos</a>
+                <a href="/admin/categorias"><span>📁</span> Categorías</a>
+                <a href="/admin/mensajes"><span>💬</span> Mensajes</a>
+                <a href="/admin/resenas"><span>⭐</span> Reseñas</a>
+                <a href="/" target="_blank"><span>🌐</span> Ver Sitio</a>
+                <a href="#" onclick="cerrarSesion()"><span>🚪</span> Cerrar Sesión</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header">
+                <h1>Gestión de Productos</h1>
+                <a href="/admin/productos/nuevo" class="btn btn-success">+ Nuevo Producto</a>
+            </div>
+
+            <div id="alertMessage"></div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Imagen</th>
+                            <th>Nombre</th>
+                            <th>Precio</th>
+                            <th>Categoría</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productosTable">
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script src="/frontend/js/config.js"></script>
+    <script>
+        function verificarAuth() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/admin';
+                return false;
+            }
+            return true;
+        }
+        
+        function cerrarSesion() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('usuario');
+            window.location.href = '/admin';
+        }
+        
+        async function cargarProductos() {
+            if (!verificarAuth()) return;
+            
+            try {
+                const res = await fetch(`${API_URL}/productos`);
+                const productos = await res.json();
+                
+                if (productos.length === 0) {
+                    document.getElementById('productosTable').innerHTML = 
+                        '<tr><td colspan="7" class="empty-state"><span>📦</span>No hay productos</td></tr>';
+                    return;
+                }
+                
+                document.getElementById('productosTable').innerHTML = productos.map(p => `
+                    <tr>
+                        <td>${p.id}</td>
+                        <td><img src="/uploads/${p.imagen || 'default.jpg'}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px;"></td>
+                        <td>${p.nombre}</td>
+                        <td>${formatearPrecio(p.precio)}</td>
+                        <td>${p.categoria_nombre || 'Sin categoría'}</td>
+                        <td>
+                            <button class="badge badge-${p.estado === 'activo' ? 'success' : 'danger'}" 
+                                onclick="toggleEstado(${p.id}, '${p.estado}')" style="cursor:pointer; border:none;">
+                                ${p.estado === 'activo' ? 'Activo' : 'Inactivo'}
+                            </button>
+                        </td>
+                        <td>
+                            <div class="action-btns">
+                                <a href="/admin/productos/editar/${p.id}" class="edit">Editar</a>
+                                <button class="delete" onclick="eliminarProducto(${p.id})">Eliminar</button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+                
+            } catch (e) {
+                document.getElementById('alertMessage').innerHTML = 
+                    '<div class="alert alert-error">Error al cargar productos</div>';
+            }
+        }
+        
+        async function toggleEstado(id, estado) {
+            const token = localStorage.getItem('token');
+            const nuevoEstado = estado === 'activo' ? 'inactivo' : 'activo';
+            
+            try {
+                const res = await fetch(`${API_URL}/productos/${id}`, {
+                    method: 'PUT',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ estado: nuevoEstado })
+                });
+                
+                if (res.ok) {
+                    cargarProductos();
+                }
+            } catch (e) {
+                alert('Error al cambiar estado');
+            }
+        }
+        
+        async function eliminarProducto(id) {
+            if (!confirm('¿Estás seguro de eliminar este producto?')) return;
+            
+            const token = localStorage.getItem('token');
+            
+            try {
+                const res = await fetch(`${API_URL}/productos/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (res.ok) {
+                    cargarProductos();
+                }
+            } catch (e) {
+                alert('Error al eliminar producto');
+            }
+        }
+        
+        cargarProductos();
+    </script>
+</body>
+</html>

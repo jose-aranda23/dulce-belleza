@@ -1,0 +1,345 @@
+CONTRATO TÉCNICO EMPRESARIAL
+Desarrollo de Plataforma Web de Comercio Electrónico
+1. IDENTIFICACIÓN DEL PROYECTO
+
+Nombre del Proyecto:
+Plataforma Web de Comercio Electrónico con Integración de WhatsApp, Chat en Vivo y Optimización SEO.
+
+Objetivo del Proyecto:
+Desarrollar una aplicación web tipo E-commerce que permita publicar y vender productos, optimizada para motores de búsqueda, con comunicación directa mediante WhatsApp y un sistema de chat integrado para atención al cliente.
+
+2. ALCANCE DEL SISTEMA
+
+La plataforma deberá permitir:
+
+Publicación de productos en venta
+
+Gestión administrativa de productos
+
+Comunicación directa con clientes
+
+Posicionamiento en motores de búsqueda
+
+Navegación intuitiva y diseño profesional
+
+El sistema deberá funcionar correctamente en:
+
+Computadores
+
+Tablets
+
+Dispositivos móviles
+
+3. MÓDULO DE CATÁLOGO DE PRODUCTOS
+
+Los visitantes del sitio web deberán poder:
+
+Visualizar productos disponibles
+
+Ver información detallada de cada producto
+
+Ver imágenes del producto
+
+Ver precio
+
+Leer la descripción completa
+
+Identificar la categoría del producto
+
+4. SISTEMA DE BÚSQUEDA Y FILTROS
+
+El sistema deberá permitir:
+
+Búsqueda de productos por nombre
+
+Filtrado por categorías
+
+Visualización de productos destacados
+
+Visualización de productos nuevos
+
+5. PÁGINA INDIVIDUAL DE PRODUCTO
+
+Cada producto deberá incluir:
+
+Nombre del producto
+
+Precio
+
+Descripción
+
+Galería de imágenes
+
+Categoría
+
+Botón de contacto por WhatsApp
+
+6. INTEGRACIÓN CON WHATSAPP
+
+Cada producto deberá tener un botón:
+
+"Comprar por WhatsApp"
+
+El botón deberá abrir una conversación automática en:
+
+WhatsApp
+
+Utilizando el siguiente formato:
+
+https://wa.me/NUMERO?text=Hola quiero comprar el producto: NOMBRE_DEL_PRODUCTO
+
+Esto permitirá que los clientes contacten directamente con el vendedor para concretar la compra.
+
+7. CHAT EN VIVO EN LA PÁGINA
+
+La plataforma deberá incluir un sistema de chat visible en todas las páginas.
+
+Características:
+
+Botón flotante permanente
+
+Ubicación en la esquina inferior derecha
+
+Acceso rápido para atención al cliente
+
+El chat podrá funcionar mediante:
+
+Sistema de chat interno
+o
+
+Integración directa con WhatsApp Web.
+
+8. PANEL DE ADMINISTRACIÓN
+
+El sistema deberá incluir un panel administrativo protegido por autenticación.
+
+Acceso al panel
+
+El acceso deberá realizarse mediante:
+
+Usuario
+
+Contraseña
+
+Funciones administrativas
+
+El administrador podrá:
+
+Agregar productos
+
+Editar productos
+
+Eliminar productos
+
+Subir imágenes
+
+Crear categorías
+
+Activar o desactivar productos
+
+Gestionar contenido del sitio
+
+9. BASE DE DATOS (REQUISITO OBLIGATORIO)
+
+El sistema deberá utilizar exclusivamente:
+
+MariaDB
+
+No se permitirá el uso de otros motores de base de datos.
+
+La base de datos deberá contener como mínimo las siguientes tablas:
+
+usuarios_admin
+
+Gestión de acceso administrativo.
+
+Campos mínimos:
+
+id
+
+nombre
+
+correo
+
+contraseña
+
+rol
+
+estado
+
+productos
+
+Campos mínimos:
+
+id
+
+nombre
+
+descripción
+
+precio
+
+imagen
+
+categoria_id
+
+estado
+
+fecha_creacion
+
+categorias
+
+Campos mínimos:
+
+id
+
+nombre
+
+descripción
+
+mensajes
+
+Campos mínimos:
+
+id
+
+nombre_cliente
+
+correo_cliente
+
+mensaje
+
+fecha
+
+reseñas
+
+Campos mínimos:
+
+id
+
+producto_id
+
+nombre_cliente
+
+calificacion
+
+comentario
+
+fecha
+
+10. OPTIMIZACIÓN SEO
+
+La plataforma deberá estar optimizada para posicionamiento en buscadores como:
+
+Google
+
+Se deberán implementar las siguientes prácticas:
+
+URLs amigables
+
+Meta Title
+
+Meta Description
+
+Etiquetas ALT en imágenes
+
+Sitemap.xml
+
+Robots.txt
+
+Open Graph
+
+HTML semántico
+
+Datos estructurados (Schema Markup)
+
+También se deberá incluir un blog integrado para mejorar el posicionamiento orgánico.
+
+11. TECNOLOGÍAS DEL SISTEMA
+Frontend
+
+El sistema deberá utilizar:
+
+HTML5
+
+CSS3
+
+JavaScript moderno
+
+Diseño responsive
+
+Backend
+
+El backend podrá desarrollarse con:
+
+Node.js
+
+PHP
+
+Python
+
+El backend deberá incluir:
+
+API REST
+
+Gestión de productos
+
+Gestión de usuarios
+
+Gestión de mensajes
+
+12. SEGURIDAD DEL SISTEMA
+
+La plataforma deberá implementar medidas de seguridad como:
+
+Autenticación segura
+
+Contraseñas cifradas
+
+Validación de formularios
+
+Protección contra SQL Injection
+
+Sanitización de datos
+
+13. ESTRUCTURA DEL PROYECTO
+
+El sistema deberá seguir la siguiente organización:
+
+/frontend
+/backend
+/database
+/public
+/uploads
+/routes
+/controllers
+/models
+14. DOCUMENTACIÓN DEL PROYECTO
+
+El proyecto deberá incluir documentación que explique:
+
+Instalación del sistema
+
+Configuración de MariaDB
+
+Dependencias necesarias
+
+Uso del panel administrativo
+
+Cómo agregar productos
+
+Cómo publicar la página en un servidor o hosting
+
+15. ENTREGABLES
+
+El proyecto final deberá incluir:
+
+Código fuente completo
+
+Base de datos en MariaDB
+
+Scripts de instalación
+
+Documentación técnica
+
+Instrucciones de despliegue

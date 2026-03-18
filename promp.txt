@@ -1,0 +1,163 @@
+Actúa como un arquitecto senior de software especializado en desarrollo de plataformas e-commerce.
+
+Necesito que generes una aplicación web completa de comercio electrónico donde pueda vender productos digitales o físicos.
+
+REQUISITOS GENERALES
+La aplicación debe ser moderna, rápida, segura y optimizada para SEO.
+
+Debe incluir:
+
+1. FRONTEND
+- HTML5
+- CSS3
+- JavaScript moderno
+- Diseño responsive (móvil, tablet, desktop)
+- Interfaz profesional tipo tienda online
+- Animaciones suaves
+- Optimizada para velocidad de carga
+
+2. PANEL DE ADMINISTRACIÓN
+Crear un panel de administración protegido por login donde pueda:
+
+- Iniciar sesión con usuario y contraseña
+- Agregar productos
+- Editar productos
+- Eliminar productos
+- Subir imágenes de productos
+- Definir precio
+- Definir descripción
+- Definir categoría
+- Activar o desactivar productos
+
+3. SISTEMA DE PRODUCTOS
+Cada producto debe tener:
+
+- Nombre
+- Descripción
+- Precio
+- Imagen
+- Categoría
+- Botón de compra
+- Botón de contacto por WhatsApp
+
+4. INTEGRACIÓN CON WHATSAPP
+Cada producto debe tener un botón:
+
+"Comprar por WhatsApp"
+
+que abra automáticamente una conversación con este formato:
+
+https://wa.me/NUMERO?text=Hola%20quiero%20comprar%20este%20producto:%20NOMBRE_PRODUCTO
+
+5. CHAT EN VIVO EN LA PÁGINA
+Agregar un chat flotante en la página para atención al cliente.
+
+Puede ser:
+
+- Chat interno simple
+o
+- Integración con WhatsApp Web Chat.
+
+Debe aparecer como un botón flotante en la esquina inferior derecha.
+
+6. SEO (MUY IMPORTANTE)
+Optimizar completamente para motores de búsqueda:
+
+- URLs amigables
+- Meta title
+- Meta description
+- Open Graph
+- Schema Markup
+- Sitemap.xml
+- Robots.txt
+- Etiquetas ALT en imágenes
+- Estructura HTML semántica
+- Buen rendimiento (Lighthouse)
+
+7. PÁGINAS NECESARIAS
+
+Home
+Tienda
+Categorías
+Producto individual
+Sobre nosotros
+Contacto
+Blog (para SEO)
+
+8. FUNCIONES EXTRA
+- Buscador de productos
+- Filtros por categoría
+- Productos destacados
+- Productos nuevos
+- Carrusel de productos
+- Sistema de reseñas de productos
+- Formulario de contacto
+
+9. BACKEND
+Puede ser con:
+
+Node.js + Express
+o
+PHP
+o
+Python
+
+Debe incluir:
+
+- API REST
+- Gestión de productos
+- Gestión de usuarios admin
+- Subida de imágenes
+- Base de datos
+
+10. BASE DE DATOS
+
+Usar:
+
+MySQL o MariaDB
+
+Tablas mínimas:
+
+usuarios_admin
+productos
+categorias
+mensajes
+reseñas
+
+11. SEGURIDAD
+
+- Autenticación
+- Hash de contraseñas
+- Validación de formularios
+- Protección contra SQL injection
+- Sanitización de datos
+
+12. ESTRUCTURA DEL PROYECTO
+
+Generar estructura completa de carpetas:
+
+/frontend
+/backend
+/database
+/public
+/uploads
+/routes
+/controllers
+/models
+
+13. DOCUMENTACIÓN
+
+Incluir:
+
+- instrucciones de instalación
+- dependencias
+- configuración
+- cómo agregar productos
+- cómo desplegar la web en hosting o servidor
+
+14. ENTREGAR
+
+- Código completo
+- Estructura del proyecto
+- Scripts de base de datos
+- Archivos necesarios para ejecutar el sistema

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Blog con noticias y artículos sobre productos y compras">
+    <title>Blog - Dulce Belleza</title>
+    <link rel="stylesheet" href="/frontend/css/styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-main">
+            <div class="container">
+                <a href="/" class="logo"><img src="/frontend/images/logo.png" alt="Dulce Belleza"></a>
+                <div class="header-actions">
+                    <a href="/contacto">📞 Contacto</a>
+                </div>
+            </div>
+        </div>
+        <nav class="nav">
+            <div class="container">
+                <ul>
+                    <li><a href="/">Inicio</a></li>
+                    <li><a href="/tienda">Tienda</a></li>
+                    <li><a href="/categorias">Categorías</a></li>
+                    <li><a href="/blog">Blog</a></li>
+                    <li><a href="/contacto">Contacto</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <div class="breadcrumb">
+        <div class="container">
+            <ul>
+                <li><a href="/">Inicio</a></li>
+                <li>Blog</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="page-content">
+        <div class="container">
+            <h1 class="page-title">Nuestro Blog</h1>
+            <div class="blog-grid">
+                <article class="blog-card">
+                    <div class="blog-image">
+                        <div style="background: #e0e7ff; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 3rem;">📦</div>
+                    </div>
+                    <div class="blog-content">
+                        <div class="blog-date">8 Marzo 2024</div>
+                        <h3 class="blog-title">Cómo elegir el producto perfecto</h3>
+                        <p class="blog-excerpt">Consejos y recomendaciones para elegir los mejores productos según tus necesidades.</p>
+                        <a href="#" class="btn btn-primary">Leer más</a>
+                    </div>
+                </article>
+                
+                <article class="blog-card">
+                    <div class="blog-image">
+                        <div style="background: #dcfce7; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 3rem;">🚚</div>
+                    </div>
+                    <div class="blog-content">
+                        <div class="blog-date">5 Marzo 2024</div>
+                        <h3 class="blog-title">Nuevas políticas de envío</h3>
+                        <p class="blog-excerpt">Conoce nuestras nuevas opciones de envío rápido y gratuito.</p>
+                        <a href="#" class="btn btn-primary">Leer más</a>
+                    </div>
+                </article>
+                
+                <article class="blog-card">
+                    <div class="blog-image">
+                        <div style="background: #fef3c7; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 3rem;">⭐</div>
+                    </div>
+                    <div class="blog-content">
+                        <div class="blog-date">1 Marzo 2024</div>
+                        <h3 class="blog-title">Productos más vendidos del mes</h3>
+                        <p class="blog-excerpt">Descubre cuáles son los productos más populares entre nuestros clientes.</p>
+                        <a href="#" class="btn btn-primary">Leer más</a>
+                    </div>
+                </article>
+                
+                <article class="blog-card">
+                    <div class="blog-image">
+                        <div style="background: #fce7f3; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 3rem;">🎁</div>
+                    </div>
+                    <div class="blog-content">
+                        <div class="blog-date">25 Febrero 2024</div>
+                        <h3 class="blog-title">Promociones de temporada</h3>
+                        <p class="blog-excerpt">No te pierdas nuestras ofertas especiales de esta temporada.</p>
+                        <a href="#" class="btn btn-primary">Leer más</a>
+                    </div>
+                </article>
+                
+                <article class="blog-card">
+                    <div class="blog-image">
+                        <div style="background: #e0f2fe; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 3rem;">💡</div>
+                    </div>
+                    <div class="blog-content">
+                        <div class="blog-date">20 Febrero 2024</div>
+                        <h3 class="blog-title">Tips para compras seguras</h3>
+                        <p class="blog-excerpt">Aprende a comprar de forma segura en línea y protege tus datos.</p>
+                        <a href="#" class="btn btn-primary">Leer más</a>
+                    </div>
+                </article>
+                
+                <article class="blog-card">
+                    <div class="blog-image">
+                        <div style="background: #f3e8ff; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 3rem;">🎯</div>
+                    </div>
+                    <div class="blog-content">
+                        <div class="blog-date">15 Febrero 2024</div>
+                        <h3 class="blog-title">Nuevos productos disponibles</h3>
+                        <p class="blog-excerpt">Conoce las últimas incorporaciones a nuestra tienda.</p>
+                        <a href="#" class="btn btn-primary">Leer más</a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2024 Dulce Belleza. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <div class="chat-widget">
+        <a id="whatsappBtn" href="#" class="chat-toggle" target="_blank" title="Chatea con nosotros por WhatsApp">💬</a>
+    </div>
+
+    <script src="/frontend/js/config.js"></script>
+    <script src="/frontend/js/whatsapp-widget.js"></script>
+    <script src="/frontend/js/facebook-pixel.js"></script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Blog",
+        "name": "Blog Dulce Belleza",
+        "description": "Artículos y noticias sobre productos y compras"
+    }
+    </script>
+</body>
+</html>

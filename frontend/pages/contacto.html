@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Contáctanos para cualquier consulta o soporte">
+    <title>Contacto - Dulce Belleza</title>
+    <link rel="stylesheet" href="/frontend/css/styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-main">
+            <div class="container">
+                <a href="/" class="logo"><img src="/frontend/images/logo.png" alt="Dulce Belleza"></a>
+                <div class="header-actions">
+                    <a href="/contacto">📞 Contacto</a>
+                </div>
+            </div>
+        </div>
+        <nav class="nav">
+            <div class="container">
+                <ul>
+                    <li><a href="/">Inicio</a></li>
+                    <li><a href="/tienda">Tienda</a></li>
+                    <li><a href="/categorias">Categorías</a></li>
+                    <li><a href="/contacto">Contacto</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <div class="breadcrumb">
+        <div class="container">
+            <ul>
+                <li><a href="/">Inicio</a></li>
+                <li>Contacto</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="page-content">
+        <div class="container">
+            <h1 class="page-title">Contáctanos</h1>
+            <div class="contact-section">
+                <div class="contact-form">
+                    <h2>Envíanos un Mensaje</h2>
+                    <form id="contactForm">
+                        <div class="form-group">
+                            <label>Nombre</label>
+                            <input type="text" id="nombre" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Correo Electrónico</label>
+                            <input type="email" id="correo" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Mensaje</label>
+                            <textarea id="mensaje" rows="6" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Enviar Mensaje</button>
+                    </form>
+                </div>
+                <div class="contact-info">
+                    <h2>Información de Contacto</h2>
+                    <div class="contact-info-item">
+                        <div class="contact-info-icon">📧</div>
+                        <div>
+                            <strong>Email</strong>
+                            <p id="contactEmail">info@Dulce Belleza.com</p>
+                        </div>
+                    </div>
+                    <div class="contact-info-item">
+                        <div class="contact-info-icon">📞</div>
+                        <div>
+                            <strong>Teléfono</strong>
+                            <p id="contactTelefono">+54 9 11 1234-5678</p>
+                        </div>
+                    </div>
+                    <div class="contact-info-item">
+                        <div class="contact-info-icon">📍</div>
+                        <div>
+                            <strong>Dirección</strong>
+                            <p id="contactDireccion">Buenos Aires, Argentina</p>
+                        </div>
+                    </div>
+                    <div class="contact-info-item">
+                        <div class="contact-info-icon">🕐</div>
+                        <div>
+                            <strong>Horario de Atención</strong>
+                            <p>Lunes a Viernes: 9:00 - 18:00</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2024 Dulce Belleza. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/frontend/js/config.js"></script>
+    <script src="/frontend/js/whatsapp-widget.js"></script>
+    <script>
+        async function actualizarInfoContacto() {
+            await cargarConfiguracion();
+            document.getElementById('contactEmail').textContent = config.email;
+            document.getElementById('contactTelefono').textContent = config.telefono;
+            document.getElementById('contactDireccion').textContent = config.direccion;
+            document.title = `Contacto - ${config.nombre}`;
+        }
+        
+        actualizarInfoContacto();
+        
+        document.getElementById('contactForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const datos = {
+                nombre_cliente: document.getElementById('nombre').value,
+                correo_cliente: document.getElementById('correo').value,
+                mensaje: document.getElementById('mensaje').value
+            };
+            
+            try {
+                const res = await fetch('/api/mensajes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(datos)
+                });
+                
+                if (res.ok) {
+                    alert('¡Mensaje enviado! Te responderemos pronto.');
+                    document.getElementById('contactForm').reset();
+                }
+            } catch (e) {
+                alert('Error al enviar mensaje');
+            }
+        });
+    </script>
+    
+    <div class="chat-widget">
+        <a id="whatsappBtn" href="#" class="chat-toggle" target="_blank" title="Chatea con nosotros por WhatsApp">💬</a>
+    </div>
+    
+    <script src="/frontend/js/config.js"></script>
+    <script src="/frontend/js/whatsapp-widget.js"></script>
+    <script src="/frontend/js/facebook-pixel.js"></script>
+</body>
+</html>

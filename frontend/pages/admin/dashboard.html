@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Admin Dulce Belleza</title>
+    <link rel="stylesheet" href="/frontend/pages/admin/admin.css">
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="/admin/dashboard"><img src="/frontend/images/logo.png" alt="Dulce Belleza" style="height:50px;"></a>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/admin/dashboard" class="active"><span>📊</span> Dashboard</a>
+                <a href="/admin/productos"><span>📦</span> Productos</a>
+                <a href="/admin/categorias"><span>📁</span> Categorías</a>
+                <a href="/admin/mensajes"><span>💬</span> Mensajes</a>
+                <a href="/admin/resenas"><span>⭐</span> Reseñas</a>
+                <a href="/" target="_blank"><span>🌐</span> Ver Sitio</a>
+                <a href="#" onclick="cerrarSesion()"><span>🚪</span> Cerrar Sesión</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header">
+                <h1>Dashboard</h1>
+                <div id="usuarioInfo"></div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Productos</h3>
+                    <div class="value" id="totalProductos">0</div>
+                </div>
+                <div class="stat-card success">
+                    <h3>Productos Activos</h3>
+                    <div class="value" id="productosActivos">0</div>
+                </div>
+                <div class="stat-card warning">
+                    <h3>Categorías</h3>
+                    <div class="value" id="totalCategorias">0</div>
+                </div>
+                <div class="stat-card danger">
+                    <h3>Mensajes Nuevos</h3>
+                    <div class="value" id="mensajesNuevos">0</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Productos Recientes</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Precio</th>
+                                <th>Categoría</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productosRecientes">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/frontend/js/config.js"></script>
+    <script>
+        const token = localStorage.getItem('token');
+        
+        function verificarAuth() {
+            if (!token) {
+                window.location.href = '/admin';
+                return false;
+            }
+            return true;
+        }
+        
+        function getAuthHeaders() {
+            return { 'Authorization': `Bearer ${token}` };
+        }
+        
+        function cerrarSesion() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('usuario');
+            window.location.href = '/admin';
+        }
+        
+        async function cargarDashboard() {
+            if (!verificarAuth()) return;
+            
+            const usuario = JSON.parse(localStorage.getItem('usuario'));
+            if (usuario && usuario.nombre) {
+                document.getElementById('usuarioInfo').innerHTML = `👤 ${usuario.nombre}`;
+            }
+            
+            try {
+                const [productosRes, categoriasRes, mensajesRes] = await Promise.all([
+                    fetch(`${API_URL}/productos`),
+                    fetch(`${API_URL}/categorias/todos`, { headers: getAuthHeaders() }),
+                    fetch(`${API_URL}/mensajes/sin-leer`, { headers: getAuthHeaders() })
+                ]);
+                
+                if (!productosRes.ok || !categoriasRes.ok || !mensajesRes.ok) {
+                    if (!productosRes.ok || !categoriasRes.ok) {
+                        alert('Sesión expirada. Redirigiendo al login...');
+                        cerrarSesion();
+                        return;
+                    }
+                }
+                
+                const productos = await productosRes.json();
+                const categorias = await categoriasRes.json();
+                const mensajes = await mensajesRes.json();
+                
+                document.getElementById('totalProductos').textContent = productos.length;
+                document.getElementById('productosActivos').textContent = 
+                    productos.filter(p => p.estado === 'activo').length;
+                document.getElementById('totalCategorias').textContent = categorias.length;
+                document.getElementById('mensajesNuevos').textContent = mensajes.total;
+                
+                const recientes = productos.slice(0, 5);
+                document.getElementById('productosRecientes').innerHTML = recientes.map(p => `
+                    <tr>
+                        <td>${p.id}</td>
+                        <td>${p.nombre}</td>
+                        <td>${formatearPrecio(p.precio)}</td>
+                        <td>${p.categoria_nombre || 'Sin categoría'}</td>
+                        <td><span class="badge badge-${p.estado === 'activo' ? 'success' : 'danger'}">${p.estado}</span></td>
+                    </tr>
+                `).join('');
+                
+            } catch (e) {
+                console.error('Error al cargar dashboard:', e);
+            }
+        }
+        
+        cargarDashboard();
+    </script>
+</body>
+</html>

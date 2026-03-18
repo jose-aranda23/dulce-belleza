@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Producto - Admin Dulce Belleza</title>
+    <link rel="stylesheet" href="/frontend/pages/admin/admin.css">
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="/admin/dashboard"><img src="/frontend/images/logo.png" alt="Dulce Belleza" style="height:50px;"></a>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/admin/dashboard"><span>📊</span> Dashboard</a>
+                <a href="/admin/productos" class="active"><span>📦</span> Productos</a>
+                <a href="/admin/categorias"><span>📁</span> Categorías</a>
+                <a href="/admin/mensajes"><span>💬</span> Mensajes</a>
+                <a href="/admin/resenas"><span>⭐</span> Reseñas</a>
+                <a href="/" target="_blank"><span>🌐</span> Ver Sitio</a>
+                <a href="#" onclick="cerrarSesion()"><span>🚪</span> Cerrar Sesión</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header">
+                <h1>Editar Producto</h1>
+            </div>
+
+            <div id="alertMessage"></div>
+
+            <div class="card">
+                <form id="productoForm">
+                    <input type="hidden" id="productoId">
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nombre del Producto</label>
+                            <input type="text" id="nombre" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Precio</label>
+                            <input type="number" id="precio" step="0.01" min="0" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Descripción</label>
+                        <textarea id="descripcion" rows="4"></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Categoría</label>
+                            <select id="categoria_id">
+                                <option value="">Seleccionar categoría</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Imagen del Producto</label>
+                            <input type="file" id="imagenFile" accept="image/*">
+                            <input type="text" id="imagen" placeholder="O escribe el nombre de la imagen">
+                            <small>Ejemplo: producto.jpg (debe estar en /backend/uploads/)</small>
+                            <div id="imagenPreview" style="margin-top: 10px;"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-checkbox">
+                            <input type="checkbox" id="destacado">
+                            <label for="destacado">Producto destacado</label>
+                        </div>
+                        <div class="form-checkbox">
+                            <input type="checkbox" id="nuevo">
+                            <label for="nuevo">Producto nuevo</label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Estado</label>
+                        <select id="estado">
+                            <option value="activo">Activo</option>
+                            <option value="inactivo">Inactivo</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">Actualizar Producto</button>
+                    <a href="/admin/productos" class="btn btn-secondary">Cancelar</a>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API_URL = '/api';
+        let productoId;
+        const token = localStorage.getItem('token');
+        
+        function verificarAuth() {
+            if (!token) {
+                window.location.href = '/admin';
+                return false;
+            }
+            return true;
+        }
+        
+        function getAuthHeaders() {
+            return { 'Authorization': `Bearer ${token}` };
+        }
+        
+        function cerrarSesion() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('usuario');
+            window.location.href = '/admin';
+        }
+        
+        async function cargarCategorias() {
+            try {
+                const res = await fetch(`${API_URL}/categorias/todos`, { headers: getAuthHeaders() });
+                const categorias = await res.json();
+                
+                const select = document.getElementById('categoria_id');
+                categorias.forEach(c => {
+                    const option = document.createElement('option');
+                    option.value = c.id;
+                    option.textContent = c.nombre;
+                    select.appendChild(option);
+                });
+            } catch (e) {
+                console.error('Error al cargar categorías');
+            }
+        }
+        
+        async function cargarProducto() {
+            productoId = window.location.pathname.split('/productos/editar/')[1];
+            
+            try {
+                const res = await fetch(`${API_URL}/productos/${productoId}`, { headers: getAuthHeaders() });
+                const p = await res.json();
+                
+                document.getElementById('productoId').value = p.id;
+                document.getElementById('nombre').value = p.nombre;
+                document.getElementById('descripcion').value = p.descripcion || '';
+                document.getElementById('precio').value = p.precio;
+                document.getElementById('imagen').value = p.imagen || '';
+                document.getElementById('categoria_id').value = p.categoria_id || '';
+                document.getElementById('estado').value = p.estado;
+                document.getElementById('destacado').checked = p.destacado;
+                document.getElementById('nuevo').checked = p.nuevo;
+                
+            } catch (e) {
+                document.getElementById('alertMessage').innerHTML = 
+                    '<div class="alert alert-error">Error al cargar producto</div>';
+            }
+        }
+        
+        document.getElementById('productoForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const imagenFile = document.getElementById('imagenFile').files[0];
+            let imagenNombre = document.getElementById('imagen').value || 'default.jpg';
+            
+            if (imagenFile) {
+                try {
+                    const formData = new FormData();
+                    formData.append('imagen', imagenFile);
+                    
+                    const uploadRes = await fetch(`${API_URL}/productos/upload`, {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${token}` },
+                        body: formData
+                    });
+                    
+                    if (uploadRes.ok) {
+                        const uploadData = await uploadRes.json();
+                        imagenNombre = uploadData.filename;
+                    } else {
+                        document.getElementById('alertMessage').innerHTML = 
+                            '<div class="alert alert-error">Error al subir imagen</div>';
+                        return;
+                    }
+                } catch (e) {
+                    document.getElementById('alertMessage').innerHTML = 
+                        '<div class="alert alert-error">Error al subir imagen</div>';
+                    return;
+                }
+            }
+            
+            const datos = {
+                nombre: document.getElementById('nombre').value,
+                descripcion: document.getElementById('descripcion').value,
+                precio: parseFloat(document.getElementById('precio').value),
+                imagen: imagenNombre,
+                categoria_id: document.getElementById('categoria_id').value || null,
+                estado: document.getElementById('estado').value,
+                destacado: document.getElementById('destacado').checked,
+                nuevo: document.getElementById('nuevo').checked
+            };
+            
+            try {
+                const res = await fetch(`${API_URL}/productos/${productoId}`, {
+                    method: 'PUT',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(datos)
+                });
+                
+                if (res.ok) {
+                    document.getElementById('alertMessage').innerHTML = 
+                        '<div class="alert alert-success">Producto actualizado exitosamente</div>';
+                    setTimeout(() => window.location.href = '/admin/productos', 1500);
+                } else {
+                    const data = await res.json();
+                    document.getElementById('alertMessage').innerHTML = 
+                        `<div class="alert alert-error">${data.error}</div>`;
+                }
+            } catch (e) {
+                document.getElementById('alertMessage').innerHTML = 
+                    '<div class="alert alert-error">Error al actualizar producto</div>';
+            }
+        });
+        
+        verificarAuth();
+        cargarCategorias();
+        cargarProducto();
+    </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+Disallow: /admin/
+Disallow: /api/
+Disallow: /backend/
+Disallow: /uploads/
+
+Sitemap: https://tutienda.com/sitemap.xml

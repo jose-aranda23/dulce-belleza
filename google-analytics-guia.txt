@@ -1,0 +1,129 @@
+================================================================================
+          GUÍA PARA CONFIGURAR GOOGLE ANALYTICS 4 (GA4) - DULCE BELLEZA
+================================================================================
+
+REQUISITOS PREVIOS:
+- Tener una cuenta de Google (Gmail)
+- Acceso al administrador del sitio web (archivos HTML/JS)
+
+================================================================================
+PASO 1: CREAR PROPIEDAD EN GOOGLE ANALYTICS
+================================================================================
+
+1. Ir a: https://analytics.google.com/
+2. Iniciar sesión con tu cuenta Gmail
+3. Hacer clic en "Comenzar a medir"
+4. Completar los datos:
+   - Nombre de la cuenta: "Dulce Belleza" (o tu nombre)
+   - Nombre de la propiedad: "Dulce Belleza - Ecommerce"
+   - Zona horaria: America/Bogota
+   - Moneda: Colombian Peso (COP)
+5.点击 "Siguiente"
+6. En "¿Qué describes mejor nego?" Seleccionar: "Comercio electrónico"
+7.点击 "Crear"
+
+================================================================================
+PASO 2: OBTENER EL ID DE MEDICIÓN (G-XXXXXXXXXX)
+================================================================================
+
+1. Una vez creada la propiedad, aparecerá un código de ID tipo "G-XXXXXXXXXX"
+2. COPIAR este ID (lo necesitarás después)
+3. hacer clic en "Ver instrucciones del producto"
+4. Seleccionar "Etiqueta de Google (gtag.js)"
+5. COPIAR el código completo que aparece
+
+================================================================================
+PASO 3: INSTALAR EL CÓDIGO EN TU SITIO WEB
+================================================================================
+
+El código GA4 debe estar en TODAS las páginas de tu sitio web.
+
+Debes pegar este código en la sección <head> de cada archivo HTML:
+
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-XXXXXXXXXX');
+</script>
+
+IMPORTANTE: Reemplazar "G-XXXXXXXXXX" con tu ID real de Google Analytics
+
+ARCHIVOS A MODIFICAR:
+- frontend/index.html
+- frontend/pages/tienda.html
+- frontend/pages/producto.html
+- frontend/pages/categoria.html
+- frontend/pages/categorias.html
+- frontend/pages/contacto.html
+- frontend/pages/sobre-nosotros.html
+- frontend/pages/blog.html
+
+================================================================================
+PASO 4: VERIFICAR QUE FUNCIONA
+================================================================================
+
+1. Ir a tu sitio web en el navegador
+2. Abrir la consola (F12 o clic derecho > Inspect > Console)
+3. Buscar errores de "gtag" o "Google Analytics"
+4. Ir a Google Analytics > Reports > Realtime
+5. Deberías ver tu visita en tiempo real (puede tomar 1-2 minutos)
+
+================================================================================
+PASO 5: CONFIGURAR EVENTOS DE ECOMMERCE (OPCIONAL PERO RECOMENDADO)
+================================================================================
+
+GA4 incluye algunos eventos automático. Para ecommerce, configurar:
+
+1. En Google Analytics > Admin > Data Streams
+2. Seleccionar tu web stream
+3. Click en "Enhanced measurement"
+4. Habilitar:
+   - Outbound clicks
+   - Site search
+   - Video engagement
+   - File downloads
+   - Scroll
+
+================================================================================
+EVENTOS QUE SE IMPLEMENTARÁN EN EL CÓDIGO:
+================================================================================
+
+El código ya incluirá tracking automático de:
+- page_view (automático)
+- scroll (50%, 75%, 100%)
+- outbound_click (clics a externos)
+- form_submit (envío de formularios)
+- view_item (ver producto)
+- add_to_cart (añadir al carrito)
+- begin_checkout (iniciar checkout)
+- purchase (compra completada)
+
+================================================================================
+DUDAS FRECUENTES:
+================================================================================
+
+P: ¿Cuánto tiempo tardan en aparecer los datos?
+R: Los datos en tiempo real aparecen en 1-2 minutos. Los reportes completos
+   pueden tomar 24-48 horas.
+
+P: ¿GA4 es gratis?
+R: Sí, GA4 es completamente gratuito.
+
+P: ¿Puedo usar GA4 junto con Google Analytics antiguo (UA)?
+R: Sí, puedes tener ambos. Pero GA4 es el recomendado actualmente.
+
+P: ¿Necesito un certificado SSL (HTTPS)?
+R: Para GA4 no es obligatorio, pero es muy recomendado para seguridad y
+   para que Chrome no muestre advertencias.
+
+================================================================================
+SOPORTE:
+================================================================================
+
+Documentación oficial de Google: https://support.google.com/analytics/answer/1008968
+Guía de migración GA4: https://support.google.com/analytics/answer/1008681
+
+================================================================================

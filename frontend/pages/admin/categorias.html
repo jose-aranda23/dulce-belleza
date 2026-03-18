@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categorías - Admin Dulce Belleza</title>
+    <link rel="stylesheet" href="/frontend/pages/admin/admin.css">
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="/admin/dashboard"><img src="/frontend/images/logo.png" alt="Dulce Belleza" style="height:50px;"></a>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/admin/dashboard"><span>📊</span> Dashboard</a>
+                <a href="/admin/productos"><span>📦</span> Productos</a>
+                <a href="/admin/categorias" class="active"><span>📁</span> Categorías</a>
+                <a href="/admin/mensajes"><span>💬</span> Mensajes</a>
+                <a href="/admin/resenas"><span>⭐</span> Reseñas</a>
+                <a href="/" target="_blank"><span>🌐</span> Ver Sitio</a>
+                <a href="#" onclick="cerrarSesion()"><span>🚪</span> Cerrar Sesión</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header">
+                <h1>Gestión de Categorías</h1>
+            </div>
+
+            <div id="alertMessage"></div>
+
+            <div class="card">
+                <h2>Nueva Categoría</h2>
+                <form id="categoriaForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nombre</label>
+                            <input type="text" id="nombre" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Descripción</label>
+                            <input type="text" id="descripcion">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Icono (Emoji)</label>
+                        <select id="icono">
+                            <option value="">-- Seleccionar (opcional) --</option>
+                            <option value="📱">📱 Electrónica</option>
+                            <option value="👕">👕 Ropa</option>
+                            <option value="🧴">🧴 Perfumería</option>
+                            <option value="💄">💄 Cosméticos</option>
+                            <option value="🏠">🏠 Hogar</option>
+                            <option value="👗">👗 Vestido</option>
+                            <option value="👟">👟 Zapatos</option>
+                            <option value="👜">👜 Bolsos</option>
+                            <option value="⌚">⌚ Relojes</option>
+                            <option value="💍">💍 Joyería</option>
+                            <option value="🎒">🎒 Mochilas</option>
+                            <option value="🧣">🧣 Accesorios</option>
+                            <option value="🎀">🎀 Peluquería</option>
+                            <option value="💅">💅 Uñas</option>
+                            <option value="🧼">🧼 Cuidado facial</option>
+                            <option value="🧽">🧽 Cuidado corporal</option>
+                            <option value="📦">📦 General</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-success">Crear Categoría</button>
+                </form>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Icono</th>
+                            <th>Nombre</th>
+                            <th>Descripción</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="categoriasTable">
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API_URL = '/api';
+        
+        function verificarAuth() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/admin';
+                return false;
+            }
+            return true;
+        }
+        
+        function cerrarSesion() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('usuario');
+            window.location.href = '/admin';
+        }
+        
+        function getAuthHeaders() {
+            const token = localStorage.getItem('token');
+            return { 'Authorization': `Bearer ${token}` };
+        }
+        
+        async function cargarCategorias() {
+            if (!verificarAuth()) return;
+            
+            try {
+                const res = await fetch(`${API_URL}/categorias/todos`, { headers: getAuthHeaders() });
+                if (!res.ok) {
+                    alert('Sesión expirada. Redirigiendo al login...');
+                    cerrarSesion();
+                    return;
+                }
+                const categorias = await res.json();
+                
+                if (categorias.length === 0) {
+                    document.getElementById('categoriasTable').innerHTML = 
+                        '<tr><td colspan="6" class="empty-state"><span>📁</span> No hay categorías</td></tr>';
+                    return;
+                }
+                
+                document.getElementById('categoriasTable').innerHTML = categorias.map(c => `
+                    <tr>
+                        <td>${c.id}</td>
+                        <td style="font-size: 24px;">${c.icono ? c.icono : ''}</td>
+                        <td>${c.nombre}</td>
+                        <td>${c.descripcion || '-'}</td>
+                        <td>
+                            <span class="badge badge-${c.estado === 'activo' ? 'success' : 'danger'}">${c.estado}</span>
+                        </td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="edit" onclick="editarCategoria(${c.id}, '${c.nombre}', '${c.descripcion || ''}', '${c.icono || ''}', '${c.estado}')">Editar</button>
+                                <button class="delete" onclick="eliminarCategoria(${c.id})">Eliminar</button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+                
+            } catch (e) {
+                console.error('Error:', e);
+            }
+        }
+        
+        document.getElementById('categoriaForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const token = localStorage.getItem('token');
+            
+            const datos = {
+                nombre: document.getElementById('nombre').value,
+                descripcion: document.getElementById('descripcion').value,
+                icono: document.getElementById('icono').value
+            };
+            
+            try {
+                const res = await fetch(`${API_URL}/categorias`, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(datos)
+                });
+                
+                if (res.ok) {
+                    document.getElementById('alertMessage').innerHTML = 
+                        '<div class="alert alert-success">Categoría creada exitosamente</div>';
+                    document.getElementById('categoriaForm').reset();
+                    cargarCategorias();
+                } else {
+                    const data = await res.json();
+                    document.getElementById('alertMessage').innerHTML = 
+                        `<div class="alert alert-error">${data.error}</div>`;
+                }
+            } catch (e) {
+                document.getElementById('alertMessage').innerHTML = 
+                    '<div class="alert alert-error">Error al crear categoría</div>';
+            }
+        });
+        
+        function editarCategoria(id, nombre, descripcion, icono, estado) {
+            const nuevoNombre = prompt('Nombre:', nombre);
+            if (!nuevoNombre) return;
+            
+            const nuevaDesc = prompt('Descripción:', descripcion);
+            
+            const iconosDisponibles = ['📱','👕','🧴','💄','🏠','👗','👟','👜','⌚','💍','🎒','🧣','🎀','💅','🧼','🧽','📦'];
+            const nuevoIcono = prompt('Emoji (ej: 📱, 👕, 🧴, 💄):', icono || '📦');
+            
+            const token = localStorage.getItem('token');
+            
+            fetch(`${API_URL}/categorias/${id}`, {
+                method: 'PUT',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ nombre: nuevoNombre, descripcion: nuevaDesc, icono: nuevoIcono, estado })
+            }).then(() => cargarCategorias());
+        }
+        
+        async function eliminarCategoria(id) {
+            if (!confirm('¿Eliminar esta categoría?')) return;
+            
+            const token = localStorage.getItem('token');
+            
+            try {
+                await fetch(`${API_URL}/categorias/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                cargarCategorias();
+            } catch (e) {
+                alert('Error al eliminar');
+            }
+        }
+        
+        cargarCategorias();
+    </script>
+</body>
+</html>

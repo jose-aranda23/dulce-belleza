@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mensajes - Admin Dulce Belleza</title>
+    <link rel="stylesheet" href="/frontend/pages/admin/admin.css">
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="/admin/dashboard"><img src="/frontend/images/logo.png" alt="Dulce Belleza" style="height:50px;"></a>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/admin/dashboard"><span>📊</span> Dashboard</a>
+                <a href="/admin/productos"><span>📦</span> Productos</a>
+                <a href="/admin/categorias"><span>📁</span> Categorías</a>
+                <a href="/admin/mensajes" class="active"><span>💬</span> Mensajes</a>
+                <a href="/admin/resenas"><span>⭐</span> Reseñas</a>
+                <a href="/" target="_blank"><span>🌐</span> Ver Sitio</a>
+                <a href="#" onclick="cerrarSesion()"><span>🚪</span> Cerrar Sesión</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header">
+                <h1>Mensajes de Contacto</h1>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Correo</th>
+                            <th>Mensaje</th>
+                            <th>Fecha</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="mensajesTable">
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API_URL = '/api';
+        
+        function verificarAuth() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/admin';
+                return false;
+            }
+            return true;
+        }
+        
+        function cerrarSesion() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('usuario');
+            window.location.href = '/admin';
+        }
+        
+        function getAuthHeaders() {
+            const token = localStorage.getItem('token');
+            return { 'Authorization': `Bearer ${token}` };
+        }
+        
+        async function cargarMensajes() {
+            if (!verificarAuth()) return;
+            
+            try {
+                const res = await fetch(`${API_URL}/mensajes`, { headers: getAuthHeaders() });
+                if (!res.ok) {
+                    alert('Sesión expirada. Redirigiendo al login...');
+                    cerrarSesion();
+                    return;
+                }
+                const mensajes = await res.json();
+                
+                if (mensajes.length === 0) {
+                    document.getElementById('mensajesTable').innerHTML = 
+                        '<tr><td colspan="7" class="empty-state"><span>💬</span>No hay mensajes</td></tr>';
+                    return;
+                }
+                
+                document.getElementById('mensajesTable').innerHTML = mensajes.map(m => `
+                    <tr>
+                        <td>${m.id}</td>
+                        <td>${m.nombre_cliente}</td>
+                        <td>${m.correo_cliente}</td>
+                        <td>${m.mensaje.substring(0, 50)}...</td>
+                        <td>${new Date(m.fecha).toLocaleDateString()}</td>
+                        <td>
+                            <span class="badge badge-${m.leido ? 'success' : 'warning'}">
+                                ${m.leido ? 'Leído' : 'Nuevo'}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="action-btns">
+                                ${!m.leido ? `<button class="edit" onclick="marcarLeido(${m.id})">Leer</button>` : ''}
+                                <button class="delete" onclick="eliminarMensaje(${m.id})">Eliminar</button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+                
+            } catch (e) {
+                console.error('Error:', e);
+            }
+        }
+        
+        async function marcarLeido(id) {
+            const token = localStorage.getItem('token');
+            
+            await fetch(`${API_URL}/mensajes/${id}/leer`, {
+                method: 'PUT',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            cargarMensajes();
+        }
+        
+        async function eliminarMensaje(id) {
+            if (!confirm('¿Eliminar mensaje?')) return;
+            
+            const token = localStorage.getItem('token');
+            
+            await fetch(`${API_URL}/mensajes/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            cargarMensajes();
+        }
+        
+        cargarMensajes();
+    </script>
+</body>
+</html>

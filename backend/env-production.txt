@@ -1,0 +1,31 @@
+# ============================================
+# CONFIGURACIÓN DE PRODUCCIÓN - RENDER
+# ============================================
+
+# Copia este contenido a la sección "Environment" de Render
+
+# Servidor
+PORT=3000
+NODE_ENV=production
+
+# Base de datos (configura en Render > PostgreSQL)
+DB_HOST=10.60.164.235
+DB_USER=postgres
+DB_PASSWORD=5f45sD2y1234
+DB_NAME=ecommerce_db
+
+# JWT
+JWT_SECRET=genera_una_clave_segura_aqui_min_32_caracteres
+JWT_EXPIRES_IN=24h
+
+# WhatsApp
+WHATSAPP_NUMBER=573237476288
+
+# URL del sitio
+SITE_URL=https://dulcebelleza.onrender.com
+
+# Facebook
+FACEBOOK_PAGE_ID=1028619563665740
+FACEBOOK_ACCESS_TOKEN=EAAXVzBJ3vpQBQ4iU47vmc5BBfx7Ak1lJYzfD805wZCZAwhr4osRW4NImvOZAzzSpN8HEZA3s5ovCjxt5GKn5uW9mOwsRfQoTp87p0ZAQ8pprWTFDgM0FN3t85YBaViAuHMyzTWnLex5wARDR2oXnURZC0WhAkZCcKGUEkZBkHlBCCihwD5ytbQoJZAuyKyY0cu8lMYnQOwheUbKZAF3nTwWP40MCiSoolEvinPBoxRw9kZD
+FACEBOOK_APP_ID=1642447343435412
+FACEBOOK_APP_SECRET=d1b698eda42f229d6d831e37242c2d17

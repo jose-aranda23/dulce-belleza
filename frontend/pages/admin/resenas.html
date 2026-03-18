@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reseñas - Admin Dulce Belleza</title>
+    <link rel="stylesheet" href="/frontend/pages/admin/admin.css">
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="/admin/dashboard"><img src="/frontend/images/logo.png" alt="Dulce Belleza" style="height:50px;"></a>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/admin/dashboard"><span>📊</span> Dashboard</a>
+                <a href="/admin/productos"><span>📦</span> Productos</a>
+                <a href="/admin/categorias"><span>📁</span> Categorías</a>
+                <a href="/admin/mensajes"><span>💬</span> Mensajes</a>
+                <a href="/admin/resenas" class="active"><span>⭐</span> Reseñas</a>
+                <a href="/" target="_blank"><span>🌐</span> Ver Sitio</a>
+                <a href="#" onclick="cerrarSesion()"><span>🚪</span> Cerrar Sesión</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header">
+                <h1>Gestión de Reseñas</h1>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Producto</th>
+                            <th>Cliente</th>
+                            <th>Calificación</th>
+                            <th>Comentario</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resenasTable">
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API_URL = '/api';
+        
+        function verificarAuth() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/admin';
+                return false;
+            }
+            return true;
+        }
+        
+        function cerrarSesion() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('usuario');
+            window.location.href = '/admin';
+        }
+        
+        function getAuthHeaders() {
+            const token = localStorage.getItem('token');
+            return { 'Authorization': `Bearer ${token}` };
+        }
+        
+        async function cargarResenas() {
+            if (!verificarAuth()) return;
+            
+            try {
+                const res = await fetch(`${API_URL}/resenas/todos`, { headers: getAuthHeaders() });
+                if (!res.ok) {
+                    alert('Sesión expirada. Redirigiendo al login...');
+                    cerrarSesion();
+                    return;
+                }
+                const reseñas = await res.json();
+                
+                if (reseñas.length === 0) {
+                    document.getElementById('resenasTable').innerHTML = 
+                        '<tr><td colspan="7" class="empty-state"><span>⭐</span>No hay reseñas</td></tr>';
+                    return;
+                }
+                
+                const getBadgeClass = (estado) => {
+                    if (estado === 'aprobado') return 'success';
+                    if (estado === 'pendiente') return 'warning';
+                    return 'danger';
+                };
+                
+                document.getElementById('resenasTable').innerHTML = reseñas.map(r => `
+                    <tr>
+                        <td>${r.id}</td>
+                        <td>${r.producto_nombre || 'Producto #' + r.producto_id}</td>
+                        <td>${r.nombre_cliente}</td>
+                        <td>${'★'.repeat(r.calificacion)}${'☆'.repeat(5 - r.calificacion)}</td>
+                        <td>${r.comentario ? r.comentario.substring(0, 30) + '...' : '-'}</td>
+                        <td>
+                            <span class="badge badge-${getBadgeClass(r.estado)}">${r.estado}</span>
+                        </td>
+                        <td>
+                            <div class="action-btns">
+                                ${r.estado === 'pendiente' ? `
+                                    <button class="edit" onclick="cambiarEstado(${r.id}, 'aprobado')">Aprobar</button>
+                                    <button class="delete" onclick="cambiarEstado(${r.id}, 'rechazado')">Rechazar</button>
+                                ` : ''}
+                                <button class="delete" onclick="eliminarResena(${r.id})">Eliminar</button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+                
+            } catch (e) {
+                console.error('Error:', e);
+            }
+        }
+        
+        async function cambiarEstado(id, estado) {
+            const token = localStorage.getItem('token');
+            
+            await fetch(`${API_URL}/resenas/${id}/estado`, {
+                method: 'PUT',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ estado })
+            });
+            cargarResenas();
+        }
+        
+        async function eliminarResena(id) {
+            if (!confirm('¿Eliminar reseña?')) return;
+            
+            const token = localStorage.getItem('token');
+            
+            await fetch(`${API_URL}/resenas/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            cargarResenas();
+        }
+        
+        cargarResenas();
+    </script>
+</body>
+</html>

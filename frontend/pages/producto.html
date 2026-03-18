@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Ver detalles del producto">
+    <title>Producto - Dulce Belleza</title>
+    <link rel="stylesheet" href="/frontend/css/styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-top">
+            <div class="container">
+                <span>Envío gratis en pedidos superiores a $300.000</span>
+            </div>
+        </div>
+        <div class="header-main">
+            <div class="container">
+                <a href="/" class="logo"><img src="/frontend/images/logo.png" alt="Dulce Belleza"></a>
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Buscar productos...">
+                    <button onclick="buscarProducto()">Buscar</button>
+                </div>
+                <div class="header-actions">
+                    <a href="/contacto">📞 Contacto</a>
+                </div>
+            </div>
+        </div>
+        <nav class="nav">
+            <div class="container">
+                <ul>
+                    <li><a href="/">Inicio</a></li>
+                    <li><a href="/tienda">Tienda</a></li>
+                    <li><a href="/categorias">Categorías</a></li>
+                    <li><a href="/blog">Blog</a></li>
+                    <li><a href="/contacto">Contacto</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <div class="breadcrumb">
+        <div class="container">
+            <ul>
+                <li><a href="/">Inicio</a></li>
+                <li><a href="/tienda">Tienda</a></li>
+                <li id="breadcrumbProducto">Producto</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="page-content">
+        <div class="container">
+            <div class="product-detail" id="productoDetalle">
+            </div>
+            
+            <div class="reviews-section">
+                <h2>Reseñas del Producto</h2>
+                <div id="reseñasLista">
+                </div>
+                
+                <div class="review-form">
+                    <h3>Deja tu Reseña</h3>
+                    <form id="reviewForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Nombre</label>
+                                <input type="text" id="reviewNombre" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Correo</label>
+                                <input type="email" id="reviewCorreo">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Calificación</label>
+                            <select id="reviewCalificacion" required>
+                                <option value="5">⭐⭐⭐⭐⭐ Excelente</option>
+                                <option value="4">⭐⭐⭐⭐ Bueno</option>
+                                <option value="3">⭐⭐⭐ Regular</option>
+                                <option value="2">⭐⭐ Malo</option>
+                                <option value="1">⭐ Muy malo</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Comentario</label>
+                            <textarea id="reviewComentario" rows="4"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Enviar Reseña</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2024 Dulce Belleza. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/frontend/js/config.js"></script>
+    <script src="/frontend/js/whatsapp-widget.js"></script>
+    <script>
+        let productoId;
+        
+        async function cargarProducto() {
+            const path = window.location.pathname;
+            productoId = path.split('/producto/')[1];
+            
+            try {
+                const res = await fetch(`/api/productos/${productoId}`);
+                const p = await res.json();
+                
+                document.title = `${p.nombre} - Dulce Belleza`;
+                document.querySelector('meta[name="description"]').content = p.descripcion;
+                document.getElementById('breadcrumbProducto').textContent = p.nombre;
+                
+                const nombreEncoded = encodeURIComponent(p.nombre);
+                const urlWhatsapp = `https://wa.me/${config.whatsapp}?text=Hola%20quiero%20comprar%20el%20producto:%20${nombreEncoded}`;
+                
+                document.getElementById('productoDetalle').innerHTML = `
+                    <div class="product-gallery">
+                        <img src="/uploads/${p.imagen || 'default.jpg'}" alt="${p.nombre}" class="product-main-image" id="mainImage">
+                    </div>
+                    <div class="product-detail-info">
+                        <div class="product-detail-category">${p.categoria_nombre || 'Sin categoría'}</div>
+                        <h1>${p.nombre}</h1>
+                        <div class="product-detail-price">${formatearPrecio(p.precio)}</div>
+                        <div class="product-detail-description">${p.descripcion || 'Sin descripción disponible.'}</div>
+                        <div class="product-detail-actions">
+                            <a href="${urlWhatsapp}" target="_blank" class="btn btn-whatsapp">💬 Comprar por WhatsApp</a>
+                        </div>
+                        <div class="product-meta">
+                            <p><span>Categoría:</span> <span>${p.categoria_nombre || 'Sin categoría'}</span></p>
+                            <p><span>Estado:</span> <span>${p.estado === 'activo' ? 'Disponible' : 'No disponible'}</span></p>
+                            <p><span>Fecha:</span> <span>${new Date(p.fecha_creacion).toLocaleDateString()}</span></p>
+                        </div>
+                    </div>
+                `;
+                
+                cargarReseñas();
+            } catch (e) {
+                document.getElementById('productoDetalle').innerHTML = '<p>Producto no encontrado</p>';
+            }
+        }
+        
+        async function cargarReseñas() {
+            try {
+                const res = await fetch(`/api/resenas/producto/${productoId}`);
+                if (!res.ok) throw new Error('Error en la solicitud');
+                const reseñas = await res.json();
+                
+                if (!Array.isArray(reseñas)) {
+                    throw new Error('Datos inválidos');
+                }
+                
+                if (reseñas.length === 0) {
+                    document.getElementById('reseñasLista').innerHTML = '<p>No hay reseñas todavía. ¡Sé el primero en opinar!</p>';
+                    return;
+                }
+                
+                document.getElementById('reseñasLista').innerHTML = reseñas.map(r => `
+                    <div class="review-card">
+                        <div class="review-header">
+                            <strong>${r.nombre_cliente}</strong>
+                            <span class="review-stars">${'★'.repeat(r.calificacion)}${'☆'.repeat(5 - r.calificacion)}</span>
+                        </div>
+                        <p>${r.comentario || ''}</p>
+                        <span class="review-date">${new Date(r.fecha).toLocaleDateString()}</span>
+                    </div>
+                `).join('');
+            } catch (e) {
+                document.getElementById('reseñasLista').innerHTML = '<p>Error al cargar reseñas</p>';
+            }
+        }
+        
+        document.getElementById('reviewForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const datos = {
+                producto_id: productoId,
+                nombre_cliente: document.getElementById('reviewNombre').value,
+                correo_cliente: document.getElementById('reviewCorreo').value,
+                calificacion: document.getElementById('reviewCalificacion').value,
+                comentario: document.getElementById('reviewComentario').value
+            };
+            
+            try {
+                const res = await fetch('/api/resenas', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(datos)
+                });
+                
+                if (res.ok) {
+                    alert('¡Gracias! Tu reseña será visible después de ser aprobada.');
+                    document.getElementById('reviewForm').reset();
+                }
+            } catch (e) {
+                alert('Error al enviar reseña');
+            }
+        });
+        
+        function buscarProducto() {
+            const q = document.getElementById('searchInput').value;
+            if (q) window.location.href = `/tienda?q=${encodeURIComponent(q)}`;
+        }
+        
+        cargarConfiguracion().then(cargarProducto);
+    </script>
+    
+    <div class="chat-widget">
+        <a id="whatsappBtn" href="#" class="chat-toggle" target="_blank" title="Chatea con nosotros por WhatsApp">💬</a>
+    </div>
+    
+    <script src="/frontend/js/config.js"></script>
+    <script src="/frontend/js/whatsapp-widget.js"></script>
+    <script src="/frontend/js/facebook-pixel.js"></script>
+</body>
+</html>

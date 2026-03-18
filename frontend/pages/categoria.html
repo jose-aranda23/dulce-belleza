@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categoría - Dulce Belleza</title>
+    <link rel="stylesheet" href="/frontend/css/styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-main">
+            <div class="container">
+                <a href="/" class="logo"><img src="/frontend/images/logo.png" alt="Dulce Belleza"></a>
+                <div class="header-actions">
+                    <a href="/contacto">📞 Contacto</a>
+                </div>
+            </div>
+        </div>
+        <nav class="nav">
+            <div class="container">
+                <ul>
+                    <li><a href="/">Inicio</a></li>
+                    <li><a href="/tienda">Tienda</a></li>
+                    <li><a href="/categorias">Categorías</a></li>
+                    <li><a href="/contacto">Contacto</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <div class="breadcrumb">
+        <div class="container">
+            <ul>
+                <li><a href="/">Inicio</a></li>
+                <li><a href="/categorias">Categorías</a></li>
+                <li id="breadcrumbCategoria">Categoría</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="page-content">
+        <div class="container">
+            <h1 class="page-title" id="tituloCategoria">Categoría</h1>
+            <div class="products-grid" id="productosGrid">
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2024 Dulce Belleza. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/frontend/js/config.js"></script>
+    <script src="/frontend/js/whatsapp-widget.js"></script>
+    <script>
+        async function cargarCategoria() {
+            const path = window.location.pathname;
+            const categoriaId = path.split('/categoria/')[1];
+            
+            try {
+                const [catRes, prodRes] = await Promise.all([
+                    fetch(`/api/categorias/${categoriaId}`),
+                    fetch(`/api/productos`)
+                ]);
+                
+                const categoria = await catRes.json();
+                const todosProductos = await prodRes.json();
+                const productos = todosProductos.filter(p => p.categoria_id == categoriaId);
+                
+                document.getElementById('tituloCategoria').textContent = categoria.nombre;
+                document.getElementById('breadcrumbCategoria').textContent = categoria.nombre;
+                document.title = `${categoria.nombre} - Dulce Belleza`;
+                
+                if (productos.length === 0) {
+                    document.getElementById('productosGrid').innerHTML = '<p>No hay productos en esta categoría</p>';
+                    return;
+                }
+                
+                document.getElementById('productosGrid').innerHTML = productos.map(p => {
+                    const nombreEncoded = encodeURIComponent(p.nombre);
+                    const urlWhatsapp = `https://wa.me/${config.whatsapp}?text=Hola%20quiero%20comprar%20el%20producto:%20${nombreEncoded}`;
+                    return `
+                        <div class="product-card">
+                            <div class="product-image">
+                                <img src="/uploads/${p.imagen || 'default.jpg'}" alt="${p.nombre}">
+                            </div>
+                            <div class="product-info">
+                                <div class="product-category">${categoria.nombre}</div>
+                                <h3 class="product-name">${p.nombre}</h3>
+                                <div class="product-price">${formatearPrecio(p.precio)}</div>
+                                <div class="product-actions">
+                                    <a href="${urlWhatsapp}" target="_blank" class="btn-whatsapp">WhatsApp</a>
+                                    <a href="/producto/${p.id}" class="btn-detail">Ver</a>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (e) {
+                document.getElementById('productosGrid').innerHTML = '<p>Error al cargar productos</p>';
+            }
+        }
+        
+        cargarConfiguracion().then(cargarCategoria);
+    </script>
+    
+    <div class="chat-widget">
+        <a id="whatsappBtn" href="#" class="chat-toggle" target="_blank" title="Chatea con nosotros por WhatsApp">💬</a>
+    </div>
+    
+    <script src="/frontend/js/config.js"></script>
+    <script src="/frontend/js/whatsapp-widget.js"></script>
+    <script src="/frontend/js/facebook-pixel.js"></script>
+</body>
+</html>

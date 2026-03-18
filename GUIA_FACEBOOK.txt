@@ -1,0 +1,161 @@
+═══════════════════════════════════════════════════════════════
+  GUÍA ACTUALIZADA - OBTENER TOKEN DE FACEBOOK
+═══════════════════════════════════════════════════════════════
+
+PASO 1: Acceder al Graph API Explorer
+────────────────────────────────────────────────────────────────
+1. Abre este enlace:
+   https://developers.facebook.com/tools/explorer/
+
+2. Inicia sesión con tu cuenta de Facebook
+
+
+PASO 2: Verificar que tienes una aplicación
+────────────────────────────────────────────────────────────────
+1. En el dropdown "Meta App" o "Aplicación Meta"
+2. Si NO hay nada, crea una app:
+   - Clic en "Create an App"
+   - Selecciona "Otro"
+   - Selecciona "Negocio"
+   - Sigue los pasos
+
+
+PASO 3: Configurar la aplicación para permisos de página
+────────────────────────────────────────────────────────────────
+NOTA: Este paso es IMPORTANTE - sin esto no podrás publicar
+
+1. Ve a: https://developers.facebook.com/apps/
+
+2. Clic en tu aplicación
+
+3. En el menú lateral, busca "Use cases" o "Casos de uso"
+
+4. Clic en "Customize" o "Personalizar" en la sección de Pages
+
+5. Agrega estos permisos:
+   - pages_manage_posts
+   - pages_read_engagement
+   
+6. Guardar cambios
+
+
+PASO 4: Volver al Graph API Explorer y generar token
+────────────────────────────────────────────────────────────────
+1. Regresa a: https://developers.facebook.com/tools/explorer/
+
+2. En "Meta App" selecciona tu app
+
+3. Busca el campo que dice "Search for a permission" o 
+   "Add permissions" (puede estar debajo del token)
+
+4. Escribe estos permisos (uno por uno):
+   
+   Escribe: pages_manage_posts   (presiona Enter)
+   Escribe: pages_read_engagement (presiona Enter)
+
+5. Verifica que aparezcan en la lista
+
+6. Clic en "Get Token" > "Get Page Access Token"
+
+7. Selecciona tu página: "Dulce Belleza"
+
+8. Clic en "Generate Access Token"
+
+9. Copia el token
+
+
+═══════════════════════════════════════════════════════════════
+SI NO ENCUENTRAS "Add permissions"…
+═══════════════════════════════════════════════════════════════
+
+En la nueva versión del Graph API Explorer:
+
+1. Busca un botón o campo que diga "+ Add permissions"
+2. O busca el signo "+" al lado de Permissions
+3. Escribe los permisos en el campo de búsqueda
+
+Si aún no funciona, prueba esto:
+- Busca el enlace "Permissions" en el menú de la izquierda
+- O busca el desplegable "Permissions" 
+
+═══════════════════════════════════════════════════════════════
+
+OTRA OPCIÓN: Solicitar permisos desde tu app
+═══════════════════════════════════════════════════════════════
+
+1. Ve a https://developers.facebook.com/apps/
+
+2. Selecciona tu app
+
+3. Ve a "App Review" > "Permissions and Features"
+
+4. Solicita los permisos:
+   - pages_manage_posts
+   - pages_read_engagement
+
+5. Completa el formulario de revisión
+
+NOTA: En modo desarrollo (desarrollo), los permisos se otorgan 
+automáticamente sin revisión
+
+═══════════════════════════════════════════════════════════════
+
+
+PASO 1: Acceder al Graph API Explorer
+────────────────────────────────────────────────────────────────
+1. Abre este enlace en tu navegador:
+   https://developers.facebook.com/tools/exer/
+
+2. Si no has iniciado sesión en Facebook, inicia sesión
+
+
+PASO 2: Seleccionar tu aplicación
+────────────────────────────────────────────────────────────────
+1. En el dropdown que dice "Meta App" o "Aplicación Meta"
+2. Selecciona tu aplicación (o crea una si no tienes)
+3. Si no tienes, clic en "Create an App" y sigue los pasos
+
+
+PASO 3: Agregar los permisos necesarios
+────────────────────────────────────────────────────────────────
+1. Busca el campo que dice "Add permissions" o "Agregar permisos"
+2. En ese campo, escribe cada permiso y presiona Enter:
+   
+   - Escribe: pages_manage_posts   (presiona Enter)
+   - Escribe: pages_read_engagement (presiona Enter)
+
+3. Verifica que aparezcan en la lista de permisos
+
+
+PASO 4: Obtener el Page Access Token
+────────────────────────────────────────────────────────────────
+1. Clic en el botón azul que dice "Get Token"
+2. Del menú que aparece, selecciona "Get Page Access Token"
+3. En el dropdown, selecciona tu página: "Dulce Belleza"
+4. Clic en "Generate Access Token" o "Generar Token de Acceso"
+
+
+PASO 5: Copiar el nuevo token
+────────────────────────────────────────────────────────────────
+1. El nuevo token aparece en el campo "Access Token"
+2. Clic en el botón de copiar (📋) al lado del token
+3. El token empieza con "EAA..."
+
+
+PASO 6: Enviarme el token
+────────────────────────────────────────────────────────────────
+1. Copia todo el token
+2. Pégalo aquí para que yo lo configure
+
+
+═══════════════════════════════════════════════════════════════
+NOTAS IMPORTANTES:
+═══════════════════════════════════════════════════════════════
+
+- El token anterior NO tiene permisos de publicación
+- Sin los permisos "pages_manage_posts" y "pages_read_engagement"
+  Facebook NO permitirá publicar en la página
+- El token dura aproximadamente 1 hora (en desarrollo)
+- Para producción, necesitas un token de larga duración
+
+═══════════════════════════════════════════════════════════════
